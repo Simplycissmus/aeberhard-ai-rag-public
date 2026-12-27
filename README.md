@@ -1,26 +1,44 @@
-# aeberhard-ai-rag-public
+# Swiss public records, one question at a time
 
-Public marketplace for the `aeberhard-ai-rag` Claude Code plugin — invite-only retrieval over public Swiss legal, parliamentary, scientific and statistical datasets.
+I built this Claude Code plugin to follow a question across Swiss parliamentary business, law, votes, statistics and research. The interesting part is often where one source stops being useful and you need another.
 
-## For invited friends
+**[Installation for invited users](plugin/README.md)** · [Source code](plugin/servers/) · [Changes](plugin/CHANGELOG.md)
 
-See `plugin/README.md` for install instructions. You will need an API key from the maintainer.
+The code is public. The hosted search service requires an invitation. You can follow the example and run the tests without an account.
 
-Quick version:
+## Did Parliament introduce equal pay analyses in 2018?
 
-```bash
-claude plugin marketplace add Simplycissmus/aeberhard-ai-rag-public
-claude plugin install aeberhard-ai-rag@aeberhard-ai-public
-export RAG_API_KEY="rgp_your_key_here"   # add to ~/.bashrc or ~/.zshrc
-# restart Claude Code
+Start with [Curia Vista business 17.047](https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20170047). The business number is a more reliable way to get back to the same debate than searching for “equal pay”.
+
+The [Federal Office of Justice timeline](https://www.bj.admin.ch/de/lohngleichheit) confirms that Parliament adopted the amendment on 14 December 2018. It introduced equal pay analyses and external review for employers within its scope.
+
+**Did it narrow the pay gap?** The vote tells us when Parliament acted. Measuring the effect would require comparable wage data and a way to separate the effect of the change from other trends. I would leave that question open here.
+
+### Reproduce the lookup
+
+With an invitation, ask Claude to check `rag_meta` first, then use [this tool call](examples/17.047.json).
+
+```json
+{"name":"parliament_get_business","arguments":{"business_number":"17.047"}}
 ```
 
-## For auditors / curious readers
+Compare the result with the official sources above. The example is a reading guide written from those sources. The [offline test](plugin/tests/example.js) uses a small synthetic response to check the request and response handling.
 
-All plugin code is in `plugin/`. It's small — mostly MCP server glue that calls `https://rag.aeberhard.ai/v1` with your API key. No telemetry beyond HTTP call metadata logged server-side (endpoint, status, timestamp). No query text logged by default.
+## Inspect the plugin
 
-The proxy source (FastAPI auth + rate limit + collection filter) lives on the maintainer's infrastructure and is not open-source today. Happy to share if asked.
+| Question | Start here |
+|---|---|
+| Which sources can I query? | [Collection manifest and search](plugin/servers/core/) |
+| What happened in Parliament or at the ballot box? | [Parliament](plugin/servers/parliament/) · [Votes](plugin/servers/votes/) |
+| Where is the law or judgment? | [Legal sources](plugin/servers/law-core/) |
+| Where can I find data or related papers? | [Statistics](plugin/servers/stats/) · [Literature](plugin/servers/science/) |
+| What goes over the network? | [HTTP client](plugin/lib/api-client.js) · [Configuration](plugin/.claude-plugin/plugin.json) |
 
-## License
+Run the checks with Node.js 20 or newer. They use only Node built-ins, local subprocesses and a loopback fixture.
 
-MIT for plugin code. Data sources have their own licenses — see `plugin/README.md`.
+```sh
+cd plugin
+npm test
+```
+
+The [MIT licence](LICENSE) covers the plugin code. The external datasets and hosted backend are separate.

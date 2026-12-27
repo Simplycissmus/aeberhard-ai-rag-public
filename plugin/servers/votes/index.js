@@ -1,16 +1,11 @@
 #!/usr/bin/env node
-/**
- * rag-votes MCP server — 3 tools.
- * Swiss federal popular votes (Swissvotes — 708 votes since 1848).
- */
-
 const { get, post, asToolResult } = require('../../lib/api-client');
 const { start } = require('../../lib/server-framework');
 
 const tools = {
   votes_search: {
     description:
-      "Search Swiss federal popular votes (Swissvotes — 708 votes since 1848: initiatives, referendums, counter-proposals). " +
+      "Search Swiss federal popular votes (Swissvotes: initiatives, referendums, counter-proposals). " +
       "Returns ranked votes with anr (vote number), date, title, type, result (accepted/rejected), and yes-share by canton. " +
       "Hybrid Dense+BM25 + reranker. Use votes_get_vote for full detail; votes_timeline for date-range listings.",
     parameters: {
@@ -64,4 +59,4 @@ const tools = {
   },
 };
 
-start({ name: 'rag-votes', version: '2.0.0', tools });
+start({ name: 'rag-votes', tools });

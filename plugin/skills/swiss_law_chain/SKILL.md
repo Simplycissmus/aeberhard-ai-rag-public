@@ -23,7 +23,7 @@ Given a legal topic, produce a citation chain: relevant article(s) → leading B
 4. For the top-2 rulings, `law_get_decision { decision_id }` — fetch full regeste + considerations.
 5. `parliament_search { query }` — find parliamentary businesses that led to or amended the law.
 6. `votes_search { query }` — find any popular vote on the subject (referendums, initiatives).
-7. (Optional) `law_get_references` for cross-reference chains — currently returns 501, skip gracefully.
+7. (Optional) `law_get_references` for cross-reference chains if listed as available.
 
 ## Output shape
 

@@ -1,16 +1,11 @@
 #!/usr/bin/env node
-/**
- * rag-law-core MCP server — 5 tools.
- * Swiss federal law (Fedlex, 544k articles, 5,099 laws) + Federal Court (BGer, 345k decisions).
- */
-
 const { get, post, asToolResult } = require('../../lib/api-client');
 const { start } = require('../../lib/server-framework');
 
 const tools = {
   law_search_articles: {
     description:
-      "Search Swiss federal law articles (Fedlex — 544k articles from 5,099 laws). " +
+      "Search Swiss federal law articles (Fedlex). " +
       "Returns ranked article snippets with SR number, article ID, and DE/FR/IT text excerpts. " +
       "Use for statutes and legal definitions. Use law_search_decisions for court rulings. " +
       "Confidence < 0.6 → no good match; suggest a broader query. Hybrid Dense+BM25 with reranker.",
@@ -52,7 +47,7 @@ const tools = {
 
   law_search_decisions: {
     description:
-      "Search Swiss Federal Court (BGer) decisions — 345k rulings since 1954. " +
+      "Search Swiss Federal Court (BGer) decisions. " +
       "Returns ranked decision snippets with case ID, date, regeste, and text excerpts. " +
       "Use for case law / jurisprudence. Use law_search_articles for statutes. " +
       "Filter by year, language, or chamber for narrower results.",
@@ -109,4 +104,4 @@ const tools = {
   },
 };
 
-start({ name: 'rag-law-core', version: '2.0.0', tools });
+start({ name: 'rag-law-core', tools });

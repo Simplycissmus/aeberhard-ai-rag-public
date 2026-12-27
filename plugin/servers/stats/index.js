@@ -1,17 +1,11 @@
 #!/usr/bin/env node
-/**
- * rag-stats MCP server — 6 tools.
- * Swiss / international statistics: Eurostat, OECD, BFS PxWeb, BFS LSE, BFS SAKE.
- * Two-tier system: semantic discovery (Qdrant) + SQL analytics (DuckDB on Parquet).
- */
-
 const { get, post, asToolResult } = require('../../lib/api-client');
 const { start } = require('../../lib/server-framework');
 
 const tools = {
   stat_discover_datasets: {
     description:
-      "Schema-aware dataset discovery across 6 statistical sources (Eurostat 7k, OECD 1.4k, StatsWiss 152, PxWeb 367, BFS LSE 166, BFS SAKE 4). " +
+      "Schema-aware dataset discovery across Eurostat, OECD and Swiss statistical sources. " +
       "Returns datasets with schema_mapping (year_col, value_col, sex_col, geo_col, ...), topic_tags, metric_type, and ready-to-use SQL templates. " +
       "Use FIRST to find which dataset answers a quantitative question, THEN call stat_run_sql to compute the actual numbers.",
     parameters: {
@@ -62,9 +56,8 @@ const tools = {
 
   stat_run_sql: {
     description:
-      "Run a read-only DuckDB SELECT against statistical Parquet files (read_parquet('/data/...')) and the DWH (dim_canton, dim_region, dim_geography, fact_statistics, schema_links). " +
-      "DML/DDL is blocked. Always pair with stat_get_schema first to know the columns. " +
-      "Example: SELECT geschlecht, AVG(wert) FROM read_parquet('/data/pxweb/lohn/px-x-0304010000_203.parquet') WHERE Jahr='2022' GROUP BY geschlecht.",
+      "Run a read-only SELECT using the dataset template from stat_discover_datasets. " +
+      "Check stat_get_schema for column names and units before choosing an aggregation.",
     parameters: {
       type: 'object',
       properties: {
@@ -111,4 +104,4 @@ const tools = {
   },
 };
 
-start({ name: 'rag-stats', version: '2.0.0', tools });
+start({ name: 'rag-stats', tools });

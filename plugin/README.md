@@ -1,110 +1,44 @@
-# aeberhard-ai-rag (public PoC)
+# Swiss public records for Claude Code
 
-Claude Code plugin for retrieving information from curated public datasets. Swiss-focused (federal law, parliament, court decisions, popular votes) with European statistics (Eurostat, OECD) and global scientific literature (OpenAlex, arXiv).
+[Worked example without a key](../README.md) · [Research workflows](skills/) · [Changelog](CHANGELOG.md)
 
-**Status:** private invite-only proof-of-concept for a small circle of friends. Not production. No warranties. Fair-use rate limiting.
+## Install with an invitation
 
-## What it can look up
+Use Node.js 20 or newer and Claude Code. The maintainer supplies a personal key for the hosted retrieval service.
 
-- **Swiss federal law** (Fedlex) — 544'000 articles across all federal laws and ordinances (SR numbers)
-- **Swiss Federal Court decisions** (BGer) — 9.47 million case decisions
-- **Swiss Parliament** (Curia Vista) — 64'000 parliamentary business items, motions, interpellations
-- **Popular votes** (Swissvotes) — 708 federal votes 1848–today
-- **Scientific papers** — 92'000 papers from OpenAlex + arXiv
-- **Statistics** — Eurostat (7'000 datasets), OECD (1'400), Swiss BFS/PxWeb (540)
-
-Primary language is German. French, Italian, English also work.
-
-## What it does NOT do
-
-- No private data. Only the public collections listed above are exposed.
-- No chat-session persistence or admin endpoints. Pure read-only retrieval.
-- No LLM generation — this is retrieval only. Your Claude Code session does the reasoning over the results.
-
-## Install
-
-You need:
-- Claude Code installed and working ([docs](https://code.claude.com))
-- An invite from the maintainer — you will receive an **API key** that looks like `rgp_...`
-
-Then:
-
-```bash
-# 1. Add the marketplace (one-time)
+```sh
 claude plugin marketplace add Simplycissmus/aeberhard-ai-rag-public
-
-# 2. Install the plugin
 claude plugin install aeberhard-ai-rag@aeberhard-ai-public
-
-# 3. Export your API key in your shell profile (~/.bashrc or ~/.zshrc)
-echo 'export RAG_API_KEY="rgp_paste_your_key_here"' >> ~/.bashrc
-source ~/.bashrc
-
-# 4. Restart Claude Code
 ```
 
-Verify:
-
-```
-> /mcp
-```
-
-You should see six `aeberhard-ai-rag` servers listed (rag-core, rag-law-core, rag-parliament, rag-votes, rag-stats, rag-science), all `✓ Connected`.
-
-Try:
-
-```
-> Was sagt die Schweizer Verfassung zur Gleichstellung?
-> Welche parlamentarischen Vorstösse gibt es zu Klimapolitik seit 2022?
-> Gibt es wissenschaftliche Studien zu Lohngleichheit in der Schweiz?
-```
-
-## Auto-updates
-
-The plugin updates automatically from GitHub when you restart Claude Code, as long as `FORCE_AUTOUPDATE_PLUGINS=1` is set in your shell environment. Add to your profile:
+Set `RAG_API_KEY` through your usual secret manager before starting Claude Code. For a temporary Bash session, you can enter it at a hidden prompt.
 
 ```bash
-export FORCE_AUTOUPDATE_PLUGINS=1
+read -rsp 'RAG API key: ' RAG_API_KEY
+printf '\n'
+export RAG_API_KEY
+claude
+unset RAG_API_KEY
 ```
 
-## What gets logged
+Open a fresh session and ask Claude to call `rag_meta`. Check collection availability before choosing a search tool. If access is denied, check the invitation with the maintainer. For rate limits, wait before trying again.
 
-For each API call, the proxy records:
-- Which API key (by ID, not plaintext)
-- Endpoint path (e.g. `/v1/law/articles/search`)
-- HTTP status code
-- Timestamp
+## What leaves your machine
 
-Query text is **not** logged by default. Log files live on the maintainer's server and are kept for operational reasons (rate-limit debugging, abuse detection). They are not shared with third parties.
+The plugin sends tool arguments, including search text and SQL where applicable, to `https://rag.aeberhard.ai/v1` with your API key and a request identifier. Returned content becomes part of your Claude session. Use public research questions and keep personal records, unpublished data and credentials out of the queries.
 
-## Rate limiting
+The [configuration](.claude-plugin/plugin.json) launches six local MCP processes. Their [retrieval tools](servers/) cover discovery, law and court rulings, Parliament, votes, statistics and literature. The hosted backend determines access and current coverage. The public plugin has no administration, chat-session management or background ingestion tools.
 
-Fair-use limit: 200 requests per hour per API key. If exceeded you get HTTP 429 and the plugin will retry on subsequent calls.
+## Check the result
 
-## Disclaimers
+- Follow parliamentary numbers, article references, DOIs and dataset IDs back to their source.
+- Check the date, population and units before combining tables. A search score measures relevance.
+- Record unavailable sources and distinguish a missing result from evidence against a claim.
 
-- **Not legal advice.** The law articles returned are the public text. Consult a qualified professional for legal matters.
-- **Not medical/scientific advice.** Paper abstracts are retrieved as-is. Read the full papers for context.
-- **Retrieval, not truth.** Results come from semantic search + reranker; they are ranked by relevance, not correctness. Cross-check before citing.
-- **No uptime guarantee.** This is a side project. It may be down, slow, or deprecated at any time.
+Useful starting points include [Fedlex](https://www.fedlex.admin.ch/), the [Federal Supreme Court](https://www.bger.ch/), [Parliament](https://www.parlament.ch/), [Swissvotes](https://swissvotes.ch/), [FSO](https://www.bfs.admin.ch/), [Eurostat](https://ec.europa.eu/eurostat/), [OECD](https://www.oecd.org/), [OpenAlex](https://openalex.org/) and [arXiv](https://arxiv.org/). Check each source’s terms before reuse.
 
-## Data sources and licenses
+## Development
 
-| Data | Source | License |
-|---|---|---|
-| Fedlex | [fedlex.admin.ch](https://www.fedlex.admin.ch) | public domain |
-| BGer decisions | [bger.ch](https://www.bger.ch) | public domain |
-| Curia Vista | [parlament.ch](https://www.parlament.ch) | public domain |
-| Swissvotes | [swissvotes.ch](https://swissvotes.ch) | CC BY-NC-SA |
-| OpenAlex / arXiv | [openalex.org](https://openalex.org) / [arxiv.org](https://arxiv.org) | CC0 / various |
-| Eurostat | [ec.europa.eu/eurostat](https://ec.europa.eu/eurostat) | CC BY |
-| OECD | [oecd.org](https://www.oecd.org) | OECD terms |
-| BFS / PxWeb | [bfs.admin.ch](https://www.bfs.admin.ch) | open data |
+`npm test` checks the release metadata, declared skills, MCP tool lists and the parliamentary example offline. Only `npm run test:integration` needs an invitation and sends example queries to the configured service.
 
-## Plugin code license
-
-MIT — see [LICENSE](./LICENSE). The plugin source is intentionally public so you can audit exactly what it does.
-
-## Feedback
-
-If you're one of the invited friends and something doesn't work, ping the maintainer. Keep in mind it's a side project — expect "I'll look at it when I can" rather than 24/7 support.
+[MIT licence for the plugin](../LICENSE)

@@ -1,6 +1,5 @@
 /**
  * Tiny stdio JSON-RPC MCP server framework.
- * Mirrors the protocol used by /opt/rag-stack/mcp-server/rag-mcp-server.js
  * (Protocol 2025-06-18). Pure stdlib — no @modelcontextprotocol/sdk dep.
  *
  * Tool defs may declare `defer_loading: true` (Tier-3). This is forwarded
@@ -8,7 +7,9 @@
  * Tool Use) will surface those tools only via tool_search_tool.
  */
 
-function start({ name, version, tools }) {
+const { version } = require('../package.json');
+
+function start({ name, tools }) {
   process.stdin.setEncoding('utf8');
   let buffer = '';
 
@@ -43,7 +44,7 @@ function start({ name, version, tools }) {
     }
     if (message.method === 'tools/call') {
       const { name: toolName, arguments: args } = message.params || {};
-      const def = tools[toolName];
+      const def = Object.hasOwn(tools, toolName) && tools[toolName];
       if (!def) {
         return {
           jsonrpc: '2.0',

@@ -28,7 +28,7 @@ function sleep(ms) {
 
 /**
  * Low-level HTTP request with retries.
- * @param {string} method GET|POST|DELETE
+ * @param {string} method GET|POST
  * @param {string} pathOrUrl Path beginning with `/v1/...` (joined to baseUrl) or full URL
  * @param {object} opts {body?, query?, headers?, baseUrl?, timeoutMs?, requestId?}
  * @returns {Promise<{status:number, headers:object, body:any, requestId:string}>}
@@ -61,8 +61,8 @@ async function request(method, pathOrUrl, opts = {}) {
   // This prevents a compromised tool argument or prompt-injection from redirecting
   // the plugin to an attacker-controlled or internal host.
   try {
-    const expectedHost = new URL(DEFAULT_BASE_URL).host;
-    const actualHost = new URL(urlStr).host;
+    const expectedHost = new URL(DEFAULT_BASE_URL).origin;
+    const actualHost = new URL(urlStr).origin;
     if (actualHost !== expectedHost) {
       throw new Error(`host mismatch — plugin is pinned to ${expectedHost}`);
     }
@@ -79,7 +79,7 @@ async function request(method, pathOrUrl, opts = {}) {
   const headers = {
     'Accept': 'application/json',
     'X-Request-ID': requestId,
-    'User-Agent': 'swiss-rag-plugin-public/2.1.0',
+    'User-Agent': 'swiss-rag-plugin-public/' + require('../package.json').version,
     ...(API_KEY ? { 'X-API-Key': API_KEY } : {}),
     ...(bodyStr ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(bodyStr) } : {}),
     ...(opts.headers || {}),
@@ -138,7 +138,6 @@ async function request(method, pathOrUrl, opts = {}) {
 /** Convenience wrappers. */
 const get = (path, opts = {}) => request('GET', path, opts);
 const post = (path, body, opts = {}) => request('POST', path, { ...opts, body });
-const del = (path, opts = {}) => request('DELETE', path, opts);
 
 /**
  * Format an HTTP response for return as MCP tool output.
@@ -157,16 +156,4 @@ function asToolResult(res) {
   return res.body;
 }
 
-/** Fixed 501 result for endpoints not yet present in v7 backend. */
-function notImplemented(toolName, reason = 'Backend endpoint not yet exposed in /v1.') {
-  return {
-    error: {
-      status: 501,
-      tool: toolName,
-      detail: reason,
-      todo: 'See plugin/TODO_BACKEND_NEEDED.md',
-    },
-  };
-}
-
-module.exports = { request, get, post, del, asToolResult, notImplemented, newRequestId, DEFAULT_BASE_URL };
+module.exports = { request, get, post, asToolResult, newRequestId, DEFAULT_BASE_URL };

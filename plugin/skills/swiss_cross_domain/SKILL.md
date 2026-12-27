@@ -31,6 +31,5 @@ Compare or combine evidence across Swiss law, parliament, votes, science, and st
 
 ## Constraints
 
-- Do NOT call `chat_ask` — synthesis happens in the agent with grounded chunks.
 - If a domain has `no_match` confidence, omit its row rather than fabricating.
 - Keep each row to 1-2 sentences. The matrix is the deliverable, not prose.

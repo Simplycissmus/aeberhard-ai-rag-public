@@ -8,17 +8,14 @@ const { spawn } = require('child_process');
 const path = require('path');
 
 const EXPECTED = {
-  'rag-core': ['rag_meta', 'rag_health', 'search_all', 'chat_ask', 'chat_session_create',
-               'chat_session_get', 'chat_session_delete', 'chat_session_stream',
-               'admin_list_collections', 'admin_clear_cache', 'admin_embed_probe'],
+  'rag-core': ['rag_meta', 'rag_health', 'search_all'],
   'rag-law-core': ['law_search_articles', 'law_get_law', 'law_search_decisions', 'law_get_decision', 'law_get_references'],
   'rag-parliament': ['parliament_search', 'parliament_get_business', 'parliament_run_sql',
                      'parliament_get_debate', 'parliament_get_cosigners', 'parliament_get_timeline'],
   'rag-votes': ['votes_search', 'votes_get_vote', 'votes_timeline'],
   'rag-stats': ['stat_discover_datasets', 'stat_list_tables', 'stat_get_schema',
                 'stat_run_sql', 'stat_list_topics', 'stat_cross_query'],
-  'rag-science': ['science_search', 'science_list_topics', 'science_run_sql',
-                  'science_research_submit', 'science_research_coverage', 'science_research_poll'],
+  'rag-science': ['science_search', 'science_list_topics', 'science_run_sql'],
 };
 
 const SERVER_DIRS = {
@@ -33,7 +30,7 @@ const SERVER_DIRS = {
 function probe(serverName, serverDir) {
   return new Promise((resolve) => {
     const entry = path.resolve(__dirname, '..', 'servers', serverDir, 'index.js');
-    const proc = spawn('node', [entry], { stdio: ['pipe', 'pipe', 'pipe'] });
+    const proc = spawn('node', [entry], { stdio: ['pipe', 'pipe', 'pipe'], env: {PATH: process.env.PATH} });
     let stdout = '';
     let stderr = '';
     let done = false;
@@ -85,7 +82,7 @@ function probe(serverName, serverDir) {
     }
     const missing = expectedTools.filter(t => !r.tools.includes(t));
     const extra = r.tools.filter(t => !expectedTools.includes(t));
-    if (missing.length || extra.length) {
+    if (missing.length || extra.length || expectedTools.length !== r.tools.length) {
       console.log(`FAIL  ${serverName}: missing=[${missing.join(',')}] extra=[${extra.join(',')}]`);
       failed++;
     } else {

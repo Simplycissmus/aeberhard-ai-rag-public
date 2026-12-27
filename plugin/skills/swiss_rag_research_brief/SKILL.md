@@ -10,7 +10,6 @@ tools:
   - votes_search
   - science_search
   - stat_discover_datasets
-  - chat_ask
 ---
 
 # Swiss RAG Research Brief
@@ -28,7 +27,7 @@ Build a grounded, multi-source briefing on a Swiss policy topic. Output should c
    - Science → `science_search`
    - Stats → `stat_discover_datasets`
 4. For each hit cluster (≥3 hits on the same SR-number / anr / topic), drill once with the `*_get_*` tool.
-5. Synthesise manually in the final answer — do NOT call `chat_ask` for the synthesis (it adds latency and the agent already has the grounded chunks).
+5. Write the synthesis using the retrieved sources and explain any gaps.
 
 ## Output shape
 

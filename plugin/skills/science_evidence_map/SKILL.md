@@ -5,7 +5,6 @@ tools:
   - science_search
   - science_list_topics
   - science_run_sql
-  - science_research_job
 ---
 
 # Science Evidence Map
@@ -25,8 +24,7 @@ Build an evidence map on a research question.
    WHERE p.id IN (<top_ids>)
    ORDER BY cited_by_n DESC
    ```
-5. (Optional) `science_research_job { action: 'submit', query, depth: 'medium' }` — for a deep, multi-paper synthesis. *Note: 501 in v7 today — skip.*
-6. Present an evidence map: cluster → papers → citation hubs.
+5. Present an evidence map: cluster → papers → citation hubs.
 
 ## Output shape
 

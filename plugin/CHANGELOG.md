@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.1.0 — 2026-12-27
+
+- Limit the public plugin to retrieval. Removed eleven tool declarations for administration, chat sessions and research jobs that were outside the documented public scope. Update any local references before upgrading.
+- Align package, marketplace, MCP and HTTP client versions. Use the live manifest for collection sizes.
+- Add a source-based example for Swiss parliamentary business 17.047 and offline checks for releases, skills and MCP calls.
+
 ## 1.0.1 — 2026-04-16 (security hardening)
 
 - **SSRF guard in `lib/api-client.js`:** pin outbound host to the `RAG_API_URL` origin. Rejects any full-URL override that points elsewhere. Closes latent SSRF primitive flagged in audit.

@@ -7,8 +7,11 @@
     {
       "name": "aeberhard-ai-rag",
       "source": "./plugin",
-      "description": "aeberhard.ai RAG \u2014 Swiss federal law + parliament + votes + BGer, plus EU/OECD/Swiss statistics and 92k scientific papers. Invite-only, requires RAG_API_KEY.",
-      "version": "1.0.1"
+      "description": "Explore Swiss law, Parliament, popular votes, statistics and research with Claude Code. The hosted service requires an invitation and RAG_API_KEY.",
+      "version": "1.1.0"
     }
-  ]
+  ],
+  "metadata": {
+    "description": "Research workflows for Swiss public records, statistics and literature."
+  }
 }

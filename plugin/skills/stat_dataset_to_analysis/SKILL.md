@@ -26,7 +26,7 @@ Two-tier workflow: discover the right dataset (semantic) → compute the answer 
 
 ## Constraints
 
-- Parquet paths live under `/data/<source>/...`; use `read_parquet('<path>')`. The DWH is accessible as regular table names (dim_canton, dim_region, dim_geography, fact_statistics, schema_links).
-- Never SELECT * on large Parquets without a LIMIT or WHERE.
-- If the dataset year range does not cover the user's requested year, say so — don't extrapolate.
-- For cross-source comparisons use `schema_links` table via `stat_run_sql` (stat_cross_query is not yet wired in v7).
+- Use the returned table identifiers and query templates. If none are available, report the limitation.
+- Check units, population, weights and time coverage before combining rows. Avoid averaging published percentages or medians.
+- Select only relevant columns and bound the result size.
+- State missing periods or geographic coverage explicitly. Never extrapolate missing observations.

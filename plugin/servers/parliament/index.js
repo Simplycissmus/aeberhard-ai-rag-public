@@ -1,16 +1,11 @@
 #!/usr/bin/env node
-/**
- * rag-parliament MCP server — 6 tools.
- * Swiss parliamentary business (Curia Vista — 64,853 items, all enriched).
- */
-
 const { get, post, asToolResult } = require('../../lib/api-client');
 const { start } = require('../../lib/server-framework');
 
 const tools = {
   parliament_search: {
     description:
-      "Search Swiss parliamentary business items (Curia Vista — 64k motions, postulates, interpellations, parliamentary initiatives). " +
+      "Search Swiss parliamentary business items (Curia Vista — motions, postulates, interpellations, parliamentary initiatives). " +
       "Returns ranked items with business number, type, author, year, status, and snippet. " +
       "Filter by year, business_type, author, department, or domain. " +
       "Use recency_boost (0.0-1.0, default 0.3) to bias toward recent items. Hybrid Dense+BM25 + reranker.",
@@ -51,7 +46,7 @@ const tools = {
 
   parliament_run_sql: {
     description:
-      "Run a read-only DuckDB SELECT against the curia_vista table (35 columns, 64k rows). " +
+      "Run a read-only DuckDB SELECT against the curia_vista table (parliamentary business). " +
       "Use for analytics: counts by year/type/department, author rankings, topic trends. " +
       "DML/DDL is blocked. Schema includes business_number, type, year, author, cosigners (json), department, domain, abstract, status, vote_result, br_recommendation, llm_keywords[], llm_domain.",
     parameters: {
@@ -111,4 +106,4 @@ const tools = {
   },
 };
 
-start({ name: 'rag-parliament', version: '2.0.0', tools });
+start({ name: 'rag-parliament', tools });

@@ -1,12 +1,12 @@
 {
   "name": "aeberhard-ai-rag",
-  "version": "1.0.1",
-  "description": "aeberhard.ai RAG \u2014 hybrid retrieval over curated datasets: Swiss federal law (Fedlex), Federal Court decisions (BGer), parliament (Curia Vista), popular votes (Swissvotes), EU/OECD/Swiss statistics, and 92k scientific papers from OpenAlex/arXiv. Swiss-focused with European and global reach. Invite-only PoC \u2014 requires RAG_API_KEY.",
+  "version": "1.1.0",
+  "description": "Explore Swiss law, Parliament, popular votes, statistics and research with Claude Code. The hosted service requires an invitation and RAG_API_KEY.",
   "author": {
     "name": "aeberhard.ai",
     "url": "https://aeberhard.ai"
   },
-  "homepage": "https://aeberhard.ai/rag",
+  "homepage": "https://github.com/Simplycissmus/aeberhard-ai-rag-public#readme",
   "repository": "https://github.com/Simplycissmus/aeberhard-ai-rag-public",
   "license": "MIT",
   "keywords": [

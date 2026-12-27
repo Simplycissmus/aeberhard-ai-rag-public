@@ -1,13 +1,13 @@
 {
   "name": "aeberhard-ai-rag",
-  "version": "2.1.0",
-  "description": "Swiss RAG Stack — Claude Code marketplace plugin (6 MCP servers, 31 tools, 6 skills)",
+  "version": "1.1.0",
+  "description": "Explore Swiss law, Parliament, popular votes, statistics and research with Claude Code. The hosted service requires an invitation and RAG_API_KEY.",
   "private": true,
   "scripts": {
-    "test": "node tests/smoke_all_servers.js",
+    "test": "node tests/tools_list_check.js && node tests/smoke_all_servers.js && node tests/example.js",
     "test:tools-list": "node tests/tools_list_check.js",
     "test:integration": "node tests/integration_smoke.js",
-    "validate:manifest": "node -e \"JSON.parse(require('fs').readFileSync('.claude-plugin/plugin.json'))\" && echo manifest OK"
+    "validate:manifest": "node tests/tools_list_check.js"
   },
   "engines": {
     "node": ">=20"
